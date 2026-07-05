@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.idea/
+*.log
+report_*.txt
+spending_by_category_report.txt
+reports_output/
