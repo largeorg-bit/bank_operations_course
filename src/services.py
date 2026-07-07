@@ -1,7 +1,6 @@
 import json
 import logging
 import math
-from functools import reduce
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -50,4 +49,4 @@ def investment_bank(month: str, transactions: list[dict[str, Any]], limit: int) 
     amounts = map(lambda item: abs(float(item.get("Сумма операции", 0))), month_transactions)
     savings = map(lambda amount: _get_savings(amount, limit), amounts)
 
-    return round(reduce(lambda total, value: total + value, savings, 0.0), 2)
+    return round(sum(savings), 2)

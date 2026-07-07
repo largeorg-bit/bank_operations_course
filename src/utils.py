@@ -30,7 +30,8 @@ def read_excel_file(file_path: str | Path = DATA_PATH) -> pd.DataFrame:
 def load_user_settings(settings_path: str | Path = SETTINGS_PATH) -> dict[str, Any]:
     """Загружает пользовательские настройки из JSON."""
     with open(settings_path, encoding="utf-8") as file:
-        return json.load(file)
+        settings: dict[str, Any] = json.load(file)
+    return settings
 
 
 def get_greeting(date_time_str: str) -> str:
@@ -95,7 +96,7 @@ def get_currency_rates(currencies: list[str]) -> list[dict[str, float | str]]:
 def get_stock_prices(stocks: list[str]) -> list[dict[str, float | str]]:
     """Получает текущие цены акций."""
     api_key = os.getenv("FINNHUB_API_KEY")
-    prices = []
+    prices: list[dict[str, float | str]] = []
 
     for stock in stocks:
         price = _get_stock_price(stock, api_key)
@@ -128,4 +129,4 @@ def _get_stock_price(stock: str, api_key: str | None) -> float | None:
 
 def format_transaction_date(date_value: Any) -> str:
     """Форматирует дату транзакции в DD.MM.YYYY."""
-    return pd.to_datetime(date_value, dayfirst=True).strftime("%d.%m.%Y")
+    return str(pd.to_datetime(date_value, dayfirst=True).strftime("%d.%m.%Y"))
