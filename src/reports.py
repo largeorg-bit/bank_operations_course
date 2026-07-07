@@ -2,7 +2,7 @@ import functools
 import logging
 from datetime import datetime
 from pathlib import Path
-from typing import Callable, Optional
+from typing import Any, Callable, Optional, TypeVar
 
 import pandas as pd
 
@@ -10,13 +10,15 @@ logger = logging.getLogger(__name__)
 
 REPORTS_DIR = Path(__file__).resolve().parent.parent / "reports_output"
 
+F = TypeVar("F", bound=Callable[..., Any])
 
-def report(filename: Optional[str] = None) -> Callable:
+
+def report(filename: Optional[str] = None) -> Callable[[F], F]:
     """Декоратор для сохранения результата отчета в файл."""
 
-    def decorator(func: Callable) -> Callable:
+    def decorator(func: F) -> F:
         @functools.wraps(func)
-        def wrapper(*args, **kwargs):
+        def wrapper(*args: Any, **kwargs: Any) -> Any:
             result = func(*args, **kwargs)
             REPORTS_DIR.mkdir(exist_ok=True)
 
@@ -31,7 +33,7 @@ def report(filename: Optional[str] = None) -> Callable:
             logger.info("Отчет сохранен в %s", file_path)
             return result
 
-        return wrapper
+        return wrapper  # type: ignore[return-value]
 
     return decorator
 
@@ -72,16 +74,8 @@ def spending_by_category(
         & (transactions["Сумма платежа"] < 0)
     ].copy()
 
-    filtered["month"] = pd.to_datetime(
-        filtered["Дата операции"], dayfirst=True
-    ).dt.to_period("M")
+    filtered["month"] = pd.to_datetime(filtered["Дата операции"], dayfirst=True).dt.to_period("M")
 
-    result = (
-        filtered.groupby("month")["Сумма платежа"]
-        .sum()
-        .abs()
-        .round(2)
-        .to_frame(name="total")
-    )
+    result = filtered.groupby("month")["Сумма платежа"].sum().abs().round(2).to_frame(name="total")
 
     return result
